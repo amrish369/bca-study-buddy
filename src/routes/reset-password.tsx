@@ -10,12 +10,12 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Set a New Password — IGNOU BCA Master Hub" },
+      { title: "Set a New Password — IGNOU Assignment Hub" },
       {
         name: "description",
-        content: "Choose a new password for your IGNOU BCA Master Hub student account.",
+        content: "Choose a new password for your IGNOU Assignment Hub student account.",
       },
-      { property: "og:title", content: "Reset Password — IGNOU BCA Master Hub" },
+      { property: "og:title", content: "Reset Password — IGNOU Assignment Hub" },
       { property: "og:description", content: "Set a new password for your student account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

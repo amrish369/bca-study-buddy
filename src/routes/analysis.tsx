@@ -8,7 +8,7 @@ import { SubjectAnalysis } from "@/components/SubjectAnalysis";
 export const Route = createFileRoute("/analysis")({
   head: () => ({
     meta: [
-      { title: "IGNOU BCA Important Questions & PYQ Analysis — Master Hub" },
+      { title: "IGNOU BCA Important Questions & PYQ Analysis — IGNOU Assignment Hub" },
       {
         name: "description",
         content:

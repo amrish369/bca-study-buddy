@@ -16,7 +16,9 @@ import { Route as AssignmentMakerRouteImport } from './routes/assignment-maker'
 import { Route as AssignmentsRouteImport } from './routes/assignments'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CoursesRouteImport } from './routes/courses'
+import { Route as HandwrittenRouteImport } from './routes/handwritten'
 import { Route as PapersRouteImport } from './routes/papers'
+import { Route as PremiumRouteImport } from './routes/premium'
 import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -58,9 +60,19 @@ const CoursesRoute = CoursesRouteImport.update({
   path: '/courses',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HandwrittenRoute = HandwrittenRouteImport.update({
+  id: '/handwritten',
+  path: '/handwritten',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PapersRoute = PapersRouteImport.update({
   id: '/papers',
   path: '/papers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PremiumRoute = PremiumRouteImport.update({
+  id: '/premium',
+  path: '/premium',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuestionsRoute = QuestionsRouteImport.update({
@@ -101,7 +113,9 @@ export interface FileRoutesByFullPath {
   '/assignments': typeof AssignmentsRoute
   '/auth': typeof AuthRoute
   '/courses': typeof CoursesRoute
+  '/handwritten': typeof HandwrittenRoute
   '/papers': typeof PapersRoute
+  '/premium': typeof PremiumRoute
   '/questions': typeof QuestionsRoute
   '/quiz': typeof QuizRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -116,7 +130,9 @@ export interface FileRoutesByTo {
   '/assignments': typeof AssignmentsRoute
   '/auth': typeof AuthRoute
   '/courses': typeof CoursesRoute
+  '/handwritten': typeof HandwrittenRoute
   '/papers': typeof PapersRoute
+  '/premium': typeof PremiumRoute
   '/questions': typeof QuestionsRoute
   '/quiz': typeof QuizRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -133,7 +149,9 @@ export interface FileRoutesById {
   '/assignments': typeof AssignmentsRoute
   '/auth': typeof AuthRoute
   '/courses': typeof CoursesRoute
+  '/handwritten': typeof HandwrittenRoute
   '/papers': typeof PapersRoute
+  '/premium': typeof PremiumRoute
   '/questions': typeof QuestionsRoute
   '/quiz': typeof QuizRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -150,7 +168,9 @@ export interface FileRouteTypes {
     | '/assignments'
     | '/auth'
     | '/courses'
+    | '/handwritten'
     | '/papers'
+    | '/premium'
     | '/questions'
     | '/quiz'
     | '/reset-password'
@@ -165,7 +185,9 @@ export interface FileRouteTypes {
     | '/assignments'
     | '/auth'
     | '/courses'
+    | '/handwritten'
     | '/papers'
+    | '/premium'
     | '/questions'
     | '/quiz'
     | '/reset-password'
@@ -181,7 +203,9 @@ export interface FileRouteTypes {
     | '/assignments'
     | '/auth'
     | '/courses'
+    | '/handwritten'
     | '/papers'
+    | '/premium'
     | '/questions'
     | '/quiz'
     | '/reset-password'
@@ -198,7 +222,9 @@ export interface RootRouteChildren {
   AssignmentsRoute: typeof AssignmentsRoute
   AuthRoute: typeof AuthRoute
   CoursesRoute: typeof CoursesRoute
+  HandwrittenRoute: typeof HandwrittenRoute
   PapersRoute: typeof PapersRoute
+  PremiumRoute: typeof PremiumRoute
   QuestionsRoute: typeof QuestionsRoute
   QuizRoute: typeof QuizRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -257,11 +283,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoursesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/handwritten': {
+      id: '/handwritten'
+      path: '/handwritten'
+      fullPath: '/handwritten'
+      preLoaderRoute: typeof HandwrittenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/papers': {
       id: '/papers'
       path: '/papers'
       fullPath: '/papers'
       preLoaderRoute: typeof PapersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/premium': {
+      id: '/premium'
+      path: '/premium'
+      fullPath: '/premium'
+      preLoaderRoute: typeof PremiumRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/questions': {
@@ -328,7 +368,9 @@ const rootRouteChildren: RootRouteChildren = {
   AssignmentsRoute: AssignmentsRoute,
   AuthRoute: AuthRoute,
   CoursesRoute: CoursesRoute,
+  HandwrittenRoute: HandwrittenRoute,
   PapersRoute: PapersRoute,
+  PremiumRoute: PremiumRoute,
   QuestionsRoute: QuestionsRoute,
   QuizRoute: QuizRoute,
   ResetPasswordRoute: ResetPasswordRoute,

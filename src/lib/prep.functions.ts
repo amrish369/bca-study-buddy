@@ -9,7 +9,7 @@ function strict(s: any): any {
   return s;
 }
 
-const SYSTEM = "You are an expert IGNOU BCA examiner who knows 10+ years of IGNOU term-end exam papers. Be accurate and exam focused.";
+const SYSTEM = "You are an expert IGNOU examiner and tutor across IGNOU programmes (BCA, BA, B.Com, MA) who knows 10+ years of IGNOU papers. Be accurate and exam focused.";
 
 async function callGemini(key: string, prompt: string, schema: Record<string, unknown>, model = "gemini-3-flash-preview") {
   const res = await fetch(
@@ -240,7 +240,7 @@ export const solveAssignment = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const r = await callAI(
-      `Solve the IGNOU BCA assignment for ${data.courseCode} ${data.title}, session ${data.session}.
+      `Solve the IGNOU assignment for ${data.courseCode} ${data.title}, session ${data.session}.
 ${data.questionsText.trim() ? `Assignment questions given by student:\n${data.questionsText}` : "Questions not provided: write the typical official IGNOU assignment for this course (usually 4-8 questions)."}
 For every question give the question number, full question text, marks, and a complete exam-quality answer in simple English that a student can copy by hand. Length must suit the marks (~40 words for 2 marks, ~150-250 for 10 marks).`,
       "assignment_solution",
@@ -282,18 +282,18 @@ Return only question number, full question text and marks. Do not answer.`,
 
 export const solveAssignmentQuestion = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
-    z.object({ courseCode: z.string().min(2).max(20), title: z.string().min(2).max(200), question: z.string().min(2).max(3000), marks: z.number().min(1).max(100), instructions: z.string().max(2000).optional() }).parse(d),
+    z.object({ courseCode: z.string().min(2).max(20), title: z.string().min(2).max(200), question: z.string().min(2).max(3000), marks: z.number().min(1).max(100), instructions: z.string().max(2000).optional(), medium: z.enum(["English", "Hindi"]).default("English") }).parse(d),
   )
   .handler(async ({ data }) => {
     const words = Math.min(900, Math.max(150, data.marks * 35));
     const r = await callAI(
-      `Write a complete IGNOU BCA assignment answer for ${data.courseCode} ${data.title}.
+      `Write a complete IGNOU assignment answer for ${data.courseCode} ${data.title}.
 Question (${data.marks} marks): ${data.question}
-Write about ${words} words in simple English, the way a good student writes by hand: short Introduction, clear headings on their own line, "- " bullet points, step-by-step working for maths, full explanations but concise. Keep it neat and exam-oriented. ${data.instructions ? `Extra instruction: ${data.instructions}` : ""}`,
+Write about ${words} words in ${data.medium === "Hindi" ? "simple Hindi using Devanagari script (keep technical terms, code and formulas in English)" : "simple English"}, in original wording (never copy from guide books or websites), the way a good student writes by hand: short Introduction, clear headings on their own line, "- " bullet points, step-by-step working for maths, full explanations but concise. Keep it neat and exam-oriented. ${data.instructions ? `Extra instruction: ${data.instructions}` : ""}`,
       "assignment_answer",
       { type: "object", properties: { answer: { type: "string" } }, required: ["answer"] },
     );
-    return { answer: String(r.answer ?? "").replace(/\s+-\s(?=[A-Z0-9])/g, "\n- ").replace(/\s*(Introduction|Conclusion|Definition)\s*:?\s+/g, "\n\n$1:\n").trim() };
+    return { answer: String(r.answer ?? "").replace(/\s+-\s(?=[A-Z0-9])/g, "\n- ").replace(/\s*(Introduction|Conclusion|Definition|परिचय|निष्कर्ष|परिभाषा)\s*:?\s+/g, "\n\n$1:\n").trim() };
   });
 
 // Reads uploaded question-paper photos or PDFs with Gemini vision and returns the full text.

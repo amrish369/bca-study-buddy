@@ -24,13 +24,13 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Student Login & Sign Up — IGNOU BCA Master Hub" },
+      { title: "Student Login & Sign Up — IGNOU Assignment Hub" },
       {
         name: "description",
         content:
-          "Log in to IGNOU BCA Master Hub to save your study plan, progress, downloads and assignment submission records.",
+          "Log in to IGNOU Assignment Hub to save your study plan, progress, downloads and assignment submission records.",
       },
-      { property: "og:title", content: "Student Login — IGNOU BCA Master Hub" },
+      { property: "og:title", content: "Student Login — IGNOU Assignment Hub" },
       {
         property: "og:description",
         content: "Create your free student account to track BCA papers, assignments and study plan.",
@@ -138,7 +138,7 @@ function AuthPage() {
               <GraduationCap className="h-5 w-5" />
             </span>
             <span className="text-base font-extrabold">
-              BCA <span className="text-gradient">Master Hub</span>
+              IGNOU <span className="text-gradient">Assignment Hub</span>
             </span>
           </Link>
           <h1 className="mt-8 text-3xl font-extrabold sm:text-4xl">

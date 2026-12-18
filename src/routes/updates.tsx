@@ -11,7 +11,7 @@ import { updates, type UpdateItem } from "@/lib/data";
 export const Route = createFileRoute("/updates")({
   head: () => ({
     meta: [
-      { title: "IGNOU BCA Latest Updates — Exam, Result & Hall Ticket | Master Hub" },
+      { title: "IGNOU BCA Latest Updates — Exam, Result & Hall Ticket | IGNOU Assignment Hub" },
       {
         name: "description",
         content:

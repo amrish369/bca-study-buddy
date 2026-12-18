@@ -11,7 +11,7 @@ import { SubjectLessons } from "@/components/SubjectLessons";
 export const Route = createFileRoute("/courses")({
   head: () => ({
     meta: [
-      { title: "IGNOU BCA Course & Syllabus Database (Sem 1–6) — Master Hub" },
+      { title: "IGNOU BCA Course & Syllabus Database (Sem 1–6) — IGNOU Assignment Hub" },
       {
         name: "description",
         content:

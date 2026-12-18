@@ -17,7 +17,7 @@ import { PaperSolution } from "@/components/PaperSolution";
 export const Route = createFileRoute("/papers")({
   head: () => ({
     meta: [
-      { title: "IGNOU BCA Previous Year Question Papers (PYQ) — Master Hub" },
+      { title: "IGNOU BCA Previous Year Question Papers (PYQ) — IGNOU Assignment Hub" },
       {
         name: "description",
         content:
