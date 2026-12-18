@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -26,6 +26,7 @@ export type Database = {
           source_url: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           course_code: string
           created_at?: string
@@ -62,6 +63,7 @@ export type Database = {
           status: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_code: string
           fetched_at?: string
@@ -98,6 +100,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_code: string
           created_at?: string
@@ -134,6 +137,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_code: string
           created_at?: string
@@ -173,6 +177,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assignment_marks?: number | null
           course_code: string
@@ -216,6 +221,7 @@ export type Database = {
           study_centre: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_semester?: number | null
@@ -256,6 +262,7 @@ export type Database = {
           title: string | null
           year: number
         }
+        ComputedFields: never
         Insert: {
           course_code: string
           created_at?: string
@@ -296,6 +303,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_code: string
           created_at?: string
@@ -330,6 +338,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           course_code: string
