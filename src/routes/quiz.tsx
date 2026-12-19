@@ -16,7 +16,7 @@ export const Route = createFileRoute("/quiz")({
     z.object({ course: z.string().optional(), focus: z.string().optional() }).parse(s),
   head: () => ({
     meta: [
-      { title: "IGNOU BCA Mock Test & Quiz — Master Hub" },
+      { title: "IGNOU BCA Mock Test & Quiz — IGNOU Assignment Hub" },
       { name: "description", content: "Subject and unit-wise IGNOU BCA mock tests with timer, instant score and Hindi explanations." },
       { property: "og:title", content: "IGNOU BCA Mock Test & Quiz" },
       { property: "og:description", content: "Practice MCQs, timed TEE mocks and weak-topic reports for IGNOU BCA." },

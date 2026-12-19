@@ -6,7 +6,9 @@ import { Loader2, Printer, Sparkles, Pencil, Check } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
-import { semesters, subjectsBySemester, findSubject, currentAssignmentSession } from "@/lib/data";
+import { semesters, currentAssignmentSession } from "@/lib/data";
+import { assignmentProgrammes, assignmentSubjectsFor, findAssignmentSubject, programmeHasSemesters, programmeOf, type AssignmentProgramme } from "@/lib/assignment-subjects";
+import { StudyNotice } from "@/components/StudyNotice";
 import { listAssignmentQuestions, solveAssignmentQuestion, readQuestionImages, getAssignmentPaper, type AssignmentAnswer } from "@/lib/prep.functions";
 import { getSaved, upsertSaved, type HandStyle } from "@/lib/savedAssignments";
 import { SavedAssignments } from "@/components/SavedAssignments";
@@ -15,9 +17,9 @@ import { z } from "zod";
 export const Route = createFileRoute("/assignment-maker")({
   head: () => ({
     meta: [
-      { title: "IGNOU BCA Assignment Maker — Handwritten Style PDF" },
-      { name: "description", content: "Cover page, ID card, question paper and handwritten-style solved pages in one IGNOU assignment PDF." },
-      { property: "og:title", content: "IGNOU BCA Assignment Maker" },
+      { title: "IGNOU Assignment Maker — BA, B.Com, BCA | Hindi & English PDF" },
+      { name: "description", content: "Make IGNOU assignments for BEVAE, BEGAE, BHDAE, BAG, BCA and more: cover page, ID card, question paper and handwritten-style solved pages in Hindi or English." },
+      { property: "og:title", content: "IGNOU Assignment Maker" },
       { property: "og:description", content: "Make a complete IGNOU assignment PDF: cover, ID card, questions and solved ruled pages." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -28,7 +30,7 @@ export const Route = createFileRoute("/assignment-maker")({
 });
 
 type Details = { name: string; enrolment: string; programme: string; studyCentre: string; regionalCentre: string; mobile: string; email: string; address: string };
-const emptyDetails: Details = { name: "", enrolment: "", programme: "BCA_NEWOL", studyCentre: "", regionalCentre: "", mobile: "", email: "", address: "" };
+const emptyDetails: Details = { name: "", enrolment: "", programme: "", studyCentre: "", regionalCentre: "", mobile: "", email: "", address: "" };
 const KEY = "bca-assignment-details";
 
 const BLACK = "#1a1a1a";
@@ -127,8 +129,10 @@ function countQuestions(t: string) {
 }
 
 function MakerPage() {
+  const [prog, setProg] = useState<AssignmentProgramme>("UG");
   const [sem, setSem] = useState(1);
-  const subs = subjectsBySemester(sem);
+  const [medium, setMedium] = useState<"English" | "Hindi">("English");
+  const subs = assignmentSubjectsFor(prog, sem);
   const [course, setCourse] = useState(subs[0]?.courseCode ?? "");
   const [d, setD] = useState<Details>(emptyDetails);
   const [idCard, setIdCard] = useState<string[]>([]);
@@ -152,7 +156,7 @@ function MakerPage() {
   async function findOfficial() {
     if (!subject) return;
     setFetching(true); setOfficial(null);
-    try { setOfficial(await fetchPaper({ data: { courseCode: subject.courseCode, session: currentAssignmentSession } })); }
+    try { setOfficial(await fetchPaper({ data: { courseCode: subject.courseCode, session: currentAssignmentSession, medium } })); }
     catch (e) { toast.error(e instanceof Error ? e.message : "Paper fetch nahi hua"); }
     finally { setFetching(false); }
   }
@@ -162,19 +166,19 @@ function MakerPage() {
     setQText(text); setOfficial(null);
     void run(text);
   }
-  const subject = findSubject(course);
+  const subject = findAssignmentSubject(course, prog);
   const { id } = Route.useSearch();
 
   useEffect(() => {
     if (!id) return;
     const a = getSaved(id);
     if (!a) return;
-    setSavedId(a.id); setSem(a.semester); setCourse(a.courseCode); setStyle(a.style); setAnswers(a.answers);
+    setSavedId(a.id); setProg(programmeOf(a.courseCode)); setSem(a.semester); setCourse(a.courseCode); setStyle(a.style); setAnswers(a.answers);
   }, [id]);
 
   function persist(list: AssignmentAnswer[], status: "processing" | "completed", sid: string) {
     if (!subject) return;
-    upsertSaved({ id: sid, courseCode: subject.courseCode, title: subject.title, semester: subject.semester, session: currentAssignmentSession, style, status, answers: list, createdAt: new Date().toISOString() });
+    upsertSaved({ id: sid, courseCode: subject.courseCode, title: subject.title, semester: subject.semester, session: currentAssignmentSession, style, status, answers: list, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
   }
 
   useEffect(() => { try { const s = localStorage.getItem(KEY); if (s) setD({ ...emptyDetails, ...JSON.parse(s) }); } catch { /* ignore */ } }, []);
@@ -200,7 +204,7 @@ function MakerPage() {
         for (let attempt = 0; attempt < 5 && !answer; attempt++) {
           setProgress(`Q${i + 1}/${questions.length} likha ja raha hai… ${Math.round((i / questions.length) * 100)}% ${attempt ? `(limit aayi, ${attempt * 20}s ruk kar dobara)` : ""}`);
           try {
-            answer = (await solveQ({ data: { courseCode: subject.courseCode, title: subject.title, question: q.question, marks: q.marks || 10, instructions: instr } })).answer;
+            answer = (await solveQ({ data: { courseCode: subject.courseCode, title: subject.title, question: q.question, marks: q.marks || 10, instructions: instr, medium } })).answer;
           } catch { await wait(20000 * (attempt + 1)); }
         }
         done.push({ ...q, answer: answer || "(Is question ka answer abhi nahi bana — Edit karke likho ya baad me dobara try karo.)" });
@@ -237,6 +241,7 @@ function MakerPage() {
       <PageHeader eyebrow="Assignment Maker" title="Complete IGNOU Assignment PDF"
         subtitle="Cover page + ID card + question paper + handwriting-style solved pages — ek click me." />
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+        <StudyNotice hindi={medium === "Hindi"} />
         <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <h2 className="font-semibold">1. Student details (cover page)</h2>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -248,14 +253,30 @@ function MakerPage() {
         <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <h2 className="font-semibold">2. Subject & question paper</h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            <select className="rounded-lg border border-input bg-background p-2" value={sem}
-              onChange={(e) => { const s = Number(e.target.value); setSem(s); setCourse(subjectsBySemester(s)[0]?.courseCode ?? ""); }}>
-              {semesters.map((s) => <option key={s} value={s}>Semester {s}</option>)}
-            </select>
-            <select className="rounded-lg border border-input bg-background p-2" value={course} onChange={(e) => setCourse(e.target.value)}>
-              {subs.map((s) => <option key={s.courseCode} value={s.courseCode}>{s.courseCode} — {s.title}</option>)}
+            <label className="text-sm"><span className="text-muted-foreground">Programme / कार्यक्रम</span>
+              <select aria-label="Programme" className="mt-1 w-full rounded-lg border border-input bg-background p-2" value={prog}
+                onChange={(e) => { const p = e.target.value as AssignmentProgramme; setProg(p); setSem(1); setCourse(assignmentSubjectsFor(p, 1)[0]?.courseCode ?? ""); setOfficial(null); }}>
+                {assignmentProgrammes.map((p) => <option key={p.code} value={p.code}>{p.label} · {p.hindi}</option>)}
+              </select>
+            </label>
+            <label className="text-sm"><span className="text-muted-foreground">Answer medium / उत्तर का माध्यम</span>
+              <select aria-label="Answer medium" className="mt-1 w-full rounded-lg border border-input bg-background p-2" value={medium}
+                onChange={(e) => { const m = e.target.value as "English" | "Hindi"; setMedium(m); if (m === "Hindi") setStyle("casual"); setOfficial(null); }}>
+                <option value="English">English medium</option>
+                <option value="Hindi">हिन्दी माध्यम (Hindi)</option>
+              </select>
+            </label>
+            {programmeHasSemesters(prog) && (
+              <select aria-label="Semester" className="rounded-lg border border-input bg-background p-2" value={sem}
+                onChange={(e) => { const s = Number(e.target.value); setSem(s); setCourse(assignmentSubjectsFor(prog, s)[0]?.courseCode ?? ""); setOfficial(null); }}>
+                {semesters.map((s) => <option key={s} value={s}>Semester {s}</option>)}
+              </select>
+            )}
+            <select aria-label="Course" className={`rounded-lg border border-input bg-background p-2 ${programmeHasSemesters(prog) ? "" : "sm:col-span-2"}`} value={course} onChange={(e) => { setCourse(e.target.value); setOfficial(null); }}>
+              {subs.map((s) => <option key={s.courseCode} value={s.courseCode}>{s.courseCode} — {s.title}{s.hindi ? ` (${s.hindi})` : ""}</option>)}
             </select>
           </div>
+          {medium === "Hindi" && <p className="text-xs text-muted-foreground">Hindi answers ke liye Devanagari supported "Casual ballpen" handwriting use hogi.</p>}
           <textarea className="w-full rounded-lg border border-input bg-background p-2 text-sm" rows={5} value={qText} onChange={(e) => setQText(e.target.value)}
             placeholder="Assignment ke questions yahan paste karo. Khali chhodoge to IGNOU website se is session ka original assignment paper laaya jayega." />
           <label className="block text-sm">
@@ -315,7 +336,7 @@ function MakerPage() {
           <div className="text-sm">
             <span className="text-muted-foreground">Handwriting style: </span>
             {(Object.keys(STYLES) as HandStyle[]).map((k) => (
-              <button key={k} onClick={() => setStyle(k)} className={`mr-2 mt-1 rounded-full border px-3 py-1 ${style === k ? "border-primary bg-primary/10" : "border-border"}`} style={{ fontFamily: STYLES[k].font }}>
+              <button key={k} disabled={medium === "Hindi" && k !== "casual"} onClick={() => setStyle(k)} className={`mr-2 mt-1 rounded-full border px-3 py-1 ${style === k ? "border-primary bg-primary/10" : "border-border"}`} style={{ fontFamily: STYLES[k].font }}>
                 {STYLES[k].label}
               </button>
             ))}
@@ -347,7 +368,7 @@ function MakerPage() {
                   <p style={{ textAlign: "center", fontSize: 18, marginTop: 8 }}>Session: {currentAssignmentSession}</p>
                   <table style={{ width: "100%", marginTop: 36, fontSize: 17, borderCollapse: "collapse" }}>
                     <tbody>
-                      {[ ["Name", d.name], ["Enrolment No.", d.enrolment], ["Programme", d.programme], ["Course Code", subject.courseCode], ["Course Title", subject.title], ["Semester", String(subject.semester)], ["Study Centre", d.studyCentre], ["Regional Centre", d.regionalCentre], ["Mobile", d.mobile], ["Email", d.email], ["Address", d.address] ].map(([k, v], idx) => (
+                      {[ ["Name", d.name], ["Enrolment No.", d.enrolment], ["Programme", d.programme], ["Course Code", subject.courseCode], ["Course Title", subject.title], ["Semester / Year", programmeHasSemesters(prog) ? String(subject.semester) : "—"], ["Study Centre", d.studyCentre], ["Regional Centre", d.regionalCentre], ["Mobile", d.mobile], ["Email", d.email], ["Address", d.address] ].map(([k, v], idx) => (
                         <tr key={idx}>
                           <td style={{ padding: "8px 4px", fontWeight: 700, width: "40%", borderBottom: "1px solid #999" }}>{k}</td>
                           <td style={{ padding: "8px 4px", borderBottom: "1px solid #999" }}>{v || "—"}</td>

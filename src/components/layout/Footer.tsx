@@ -10,10 +10,10 @@ export function Footer() {
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <GraduationCap className="h-4 w-4" />
             </span>
-            <span className="font-extrabold">BCA Master Hub</span>
+            <span className="font-extrabold">IGNOU Assignment Hub</span>
           </div>
           <p className="mt-3 text-sm text-muted-foreground">
-            The all-in-one AI-powered preparation platform for IGNOU BCA students.
+            Assignments, handwritten PDFs and AI study help for IGNOU students — BA, B.Com, BCA and more, in English and Hindi.
           </p>
         </div>
 
@@ -30,6 +30,9 @@ export function Footer() {
         <div>
           <h4 className="text-sm font-semibold">Tools</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <li><Link to="/assignment-maker" className="hover:text-foreground">Assignment Maker</Link></li>
+            <li><Link to="/handwritten" className="hover:text-foreground">Handwritten PDF</Link></li>
+            <li><Link to="/premium" className="hover:text-foreground">Premium ₹49/semester</Link></li>
             <li><Link to="/dashboard" className="hover:text-foreground">Exam Dashboard</Link></li>
             <li><Link to="/updates" className="hover:text-foreground">IGNOU Updates</Link></li>
           </ul>
@@ -43,7 +46,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-border py-5 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} IGNOU BCA Master Hub. Built for learners.
+        © {new Date().getFullYear()} IGNOU Assignment Hub. Built for learners.
       </div>
     </footer>
   );
